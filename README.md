@@ -279,7 +279,21 @@ After the classifier produces its verdict, an approval node pauses the graph wit
 - **Edit:** filed with the human's corrected type or urgency, and the result records what it was changed from.
 - **Reject:** nothing is filed, and the result says a human stopped it.
 
-Each result string names the outcome and who decided it. The checkpointer also changed: `SqliteSaver` stores checkpoints in a `clinic_state.db` file instead of `InMemorySaver`, so a paused workflow is a real queue, not a terminal prompt. A side effect of the same change: conversation memory now survives restarts too.
+Each result string names the outcome and who decided it.
+
+**Graph (clinic workflow with the approval gate; dotted lines are the router's conditional edges, and the error route ends the turn):**
+
+```mermaid
+graph TD;
+    __start__ --> extract;
+    extract --> route;
+    route -.-> classify;
+    route -.-> answer;
+    route -.-> __end__;
+    classify --> approval;
+    approval --> __end__;
+    answer --> __end__;
+``` The checkpointer also changed: `SqliteSaver` stores checkpoints in a `clinic_state.db` file instead of `InMemorySaver`, so a paused workflow is a real queue, not a terminal prompt. A side effect of the same change: conversation memory now survives restarts too.
 
 | Test | Result |
 |---|---|
