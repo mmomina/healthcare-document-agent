@@ -293,6 +293,7 @@ graph TD;
     classify --> approval;
     approval --> __end__;
     answer --> __end__;
+    linkStyle default stroke:#8a8a8a,stroke-width:2px;
 ``` The checkpointer also changed: `SqliteSaver` stores checkpoints in a `clinic_state.db` file instead of `InMemorySaver`, so a paused workflow is a real queue, not a terminal prompt. A side effect of the same change: conversation memory now survives restarts too.
 
 | Test | Result |
