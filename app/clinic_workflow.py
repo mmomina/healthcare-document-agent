@@ -18,6 +18,7 @@ class WorkflowState(MessagesState):
     route: str           # "classify" or "answer", set by the route node
     route_reason: str    # why, set by the route node
     result: str          # what comes back from whichever agent ran
+    classification: dict  # the classifier's verdict as data, set on the classify path
 
 class Route(BaseModel):
     reason: str = Field(description="one short sentence saying why")
@@ -102,7 +103,8 @@ builder.add_edge("extract", "route")
 builder.add_conditional_edges("route", lambda state: state["route"], {"classify": "classify", "answer": "answer", "error": END})
 builder.add_edge("classify", END)
 builder.add_edge("answer", END)
-workflow = builder.compile(checkpointer=InMemorySaver())
+memory=InMemorySaver()
+workflow = builder.compile(checkpointer=memory)
 
 if __name__ == "__main__":
     config = {"configurable": {"thread_id": "clinic-1"}}
