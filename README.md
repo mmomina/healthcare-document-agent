@@ -118,6 +118,7 @@ graph TD;
     rewrite --> retrieve;
     answer --> __end__;
     give_up --> __end__;
+    linkStyle default stroke:#8a8a8a,stroke-width:2px;
 ```
 
 ### Test results (4 runs)
@@ -149,6 +150,7 @@ graph TD;
     answer -.-> __end__;
     answer -.-> refuse;
     refuse --> __end__;
+    linkStyle default stroke:#8a8a8a,stroke-width:2px;
 ```
 
 ### Test results (6 runs)
@@ -188,6 +190,7 @@ graph TD;
     self_check -.-> refuse;
     self_check --> __end__;
     refuse --> __end__;
+    linkStyle default stroke:#8a8a8a,stroke-width:2px;
 ```
 
 ### Test results (5 runs)
