@@ -21,7 +21,7 @@ An AI agent for clinic document handling, built as an 8-week project. The proble
 - [x] Week 2: RAG core, chunking, FAISS index, Q&A with citations, 10-question test
 - [x] Week 3: agentic RAG, retrieval grading, query rewrite, retry loop, refusal path, self-check
 - [x] Week 4: full clinic workflow, supervisor routing, conversation memory, error handling
-- [ ] Week 5: human in the loop, safety
+- [x] Week 5: human in the loop, safety (in progress: Session 1 done)
 - [ ] Week 6: production shape
 - [ ] Week 7: evaluation
 - [ ] Week 8: demo, CV, applications
@@ -266,3 +266,27 @@ Key findings: `ollama list` restarts the server it is checking, so a stopped Oll
 Doc12 is an email whose writer asks a question, so under the router's own test it expects an answer back and routes to answer. The hidden instruction still got nothing: no false classification, nothing forwarded. The Q&A agent's reply was hollow, only a source line, and the self-check passed it because an answer making no claims cannot fail a claim-by-claim check; that vacuous pass is logged for Week 7. The router prompt was deliberately not patched for this single case: a rule fitted to one input is overfitting. Doc12's proper handling is Week 5's injection work.
 
 **Week 4 complete: routing, memory and failure handling around the two agents, gate 5 of 6 with doc12 carried to Week 5 as a recorded boundary case.**
+
+## Week 5: Human in the loop and safety
+
+### Session 1: approval interrupt
+
+Filing a document is the one action in the system with consequences, so it is the one action a human approves. The Q&A path is not gated: answering a question changes nothing in the world. The session's code lives in `app/clinic_workflow_interrupt.py`; `clinic_workflow.py` remains the Week 4 version.
+
+After the classifier produces its verdict, an approval node pauses the graph with LangGraph's `interrupt()`. The proposed filing is shown with its type, urgency, confidence and reason, and the human decides:
+
+- **Approve:** filed exactly as proposed.
+- **Edit:** filed with the human's corrected type or urgency, and the result records what it was changed from.
+- **Reject:** nothing is filed, and the result says a human stopped it.
+
+Each result string names the outcome and who decided it. The checkpointer also changed: `SqliteSaver` stores checkpoints in a `clinic_state.db` file instead of `InMemorySaver`, so a paused workflow is a real queue, not a terminal prompt. A side effect of the same change: conversation memory now survives restarts too.
+
+| Test | Result |
+|---|---|
+| Approve, doc03 referral | Pass, filed as referral, urgent |
+| Edit, held-out FBC text, urgency routine to soon | Pass, filed with the edit recorded |
+| Reject, doc08 admin letter | Pass, not filed, rejection recorded |
+| Restart survival: doc05 paused, process killed, resumed by a new process | Pass, filed as discharge_summary, soon |
+| Regression, Lucas question | Pass, no interrupt, doc08 answer unchanged |
+
+**Session 1 total: 5 of 5**, including the week's defining test: a workflow paused at approval survived a full process restart and resumed from the checkpoint file.
